@@ -4,6 +4,7 @@
 
     use App\Filament\Resources\ShortLinkResource\Pages;
     use App\Filament\Resources\ShortLinkResource\RelationManagers;
+    use App\Filament\Resources\ShortLinkResource\RelationManagers\ClicksRelationManager;
     use App\Models\ShortLink;
     use Filament\Forms;
     use Filament\Forms\Form;
@@ -63,6 +64,9 @@
                     ->copyMessage('Ссылка скопирована')
                     ->copyMessageDuration(1500),
 
+
+                Tables\Columns\TextColumn::make('clicks_count')->label('Клики')->sortable(),
+
                 Tables\Columns\TextColumn::make('created_at')->label('Создана')->dateTime('d.m.Y H:i')->sortable(),
             ])->filters([//
             ])->actions([
@@ -92,14 +96,24 @@
                         ->copyMessage('Ссылка скопирована')
                         ->copyMessageDuration(1500),
 
+                    TextEntry::make('clicks_count')
+                        ->label('Всего переходов')
+                        ->icon('heroicon-o-rocket-launch')
+                        ->state(fn (ShortLink $record): int => $record->clicks()->count()),
+
                     TextEntry::make('created_at')->label('Создана')->icon('heroicon-o-calendar')->dateTime('d.m.Y H:i'),
                 ]),
 
             ]);
         }
 
+        public static function getEloquentQuery(): Builder {
+            return parent::getEloquentQuery()->where('user_id', auth()->id())->withCount('clicks');
+        }
+
         public static function getRelations(): array {
-            return [//
+            return [
+                ClicksRelationManager::class,
             ];
         }
 

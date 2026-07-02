@@ -67,4 +67,9 @@
             return $this->belongsTo(User::class);
         }
 
+        public function clicks(): HasMany
+        {
+            return $this->hasMany(LinkClick::class);
+        }
+
     }
